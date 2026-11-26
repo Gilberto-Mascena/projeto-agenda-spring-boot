@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:15
+    image: postgres:16
     container_name: postgres-agenda
     environment:
       POSTGRES_DB: ${DB_NAME}
@@ -9,4 +9,6 @@ services:
     ports:
       - "${DB_PORT}:5432"
     volumes:
-      - "/Volumes/storange mac/api-agenda-backend/postgres_data_api-agenda-backend:/var/lib/postgresql/data"
+      - data-data:/var/lib/postgresql/data
+volumes:
+  data-data:
