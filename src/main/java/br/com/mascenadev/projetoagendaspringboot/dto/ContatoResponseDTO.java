@@ -1,7 +1,9 @@
 package br.com.mascenadev.projetoagendaspringboot.dto;
 
+import java.util.UUID;
+
 public record ContatoResponseDTO(
-        Long id,
+        UUID uuid,
         String nome,
         String email,
         String telefone
