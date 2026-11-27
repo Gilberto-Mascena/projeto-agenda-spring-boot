@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/contatos")
@@ -26,25 +27,25 @@ public class ContatoController implements ContatoControllerDoc {
 
     @Override
     @PostMapping
-    public ResponseEntity<ContatoResponseDTO> salvarContato(@RequestBody @Valid ContatoRequestDTO request) {
-        ContatoResponseDTO contato = contatoService.salvarContato(request);
+    public ResponseEntity<ContatoResponseDTO> salvar(@RequestBody @Valid ContatoRequestDTO request) {
+        ContatoResponseDTO contato = contatoService.salvar(request);
         URI uri = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{id}")
-                .buildAndExpand(contato.id())
+                .buildAndExpand(contato.uuid())
                 .toUri();
         return ResponseEntity.created(uri).body(contato);
     }
 
     @Override
     @GetMapping
-    public ResponseEntity<Page<ContatoResponseDTO>> listarTodos(@PageableDefault(size = 10, sort = {"nome"}) Pageable paginacao) {
-        return ResponseEntity.ok(contatoService.listarTodos(paginacao));
+    public ResponseEntity<Page<ContatoResponseDTO>> listar(@PageableDefault(size = 10, sort = {"nome"}) Pageable paginacao) {
+        return ResponseEntity.ok(contatoService.listar(paginacao));
     }
 
     @Override
     @GetMapping("/{id}")
-    public ResponseEntity<ContatoResponseDTO> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<ContatoResponseDTO> buscarPorId(@PathVariable UUID id) {
         return ResponseEntity.ok(contatoService.buscarPorId(id));
     }
 
@@ -56,13 +57,13 @@ public class ContatoController implements ContatoControllerDoc {
 
     @Override
     @PutMapping("/{id}")
-    public ResponseEntity<ContatoResponseDTO> atualizar(@PathVariable Long id, @RequestBody @Valid ContatoRequestDTO request) {
+    public ResponseEntity<ContatoResponseDTO> atualizar(@PathVariable UUID id, @RequestBody @Valid ContatoRequestDTO request) {
         return ResponseEntity.ok(contatoService.atualizar(id, request));
     }
 
     @Override
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+    public ResponseEntity<Void> excluir(@PathVariable UUID id) {
         contatoService.excluir(id);
         return ResponseEntity.noContent().build();
     }
