@@ -24,7 +24,7 @@ public class ContatoMapper {
         if (contato == null) return null;
 
         return new ContatoResponseDTO(
-                contato.getId(),
+                contato.getUuid(),
                 contato.getNome(),
                 contato.getEmail(),
                 contato.getTelefone()
