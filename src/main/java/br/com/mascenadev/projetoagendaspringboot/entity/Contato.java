@@ -1,47 +1,64 @@
 package br.com.mascenadev.projetoagendaspringboot.entity;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.proxy.HibernateProxy;
 
-import java.io.Serial;
-import java.io.Serializable;
 import java.util.Objects;
+import java.util.UUID;
 
+@Entity
+@Table(name = "tb_contato")
 @NoArgsConstructor
-@AllArgsConstructor
 @Getter
 @Setter
-@Entity
-public class Contato implements Serializable {
+public class Contato extends EntidadeBase {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
+    @Column(name = "uuid", updatable = false, nullable = false)
+    private UUID uuid;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(nullable = false)
+    @Column(name = "nome", nullable = false)
     private String nome;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "email", nullable = false, length = 100)
     private String email;
 
-    @Column(nullable = false)
+    @Column(name = "telefone", nullable = false)
     private String telefone;
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Contato contato = (Contato) o;
-        return Objects.equals(id, contato.id);
+    @Builder
+    public Contato(String nome, String email, String telefone) {
+        this.nome = nome;
+        this.email = email;
+        this.telefone = telefone;
+    }
+
+    private Class<?> effectiveClass() {
+        return this instanceof HibernateProxy proxy
+                ? proxy.getHibernateLazyInitializer().getPersistentClass()
+                : this.getClass();
     }
 
     @Override
-    public int hashCode() {
-        return Objects.hashCode(id);
+    public final boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null) return false;
+        Class<?> oEffectiveClass = o instanceof HibernateProxy proxy
+                ? proxy.getHibernateLazyInitializer().getPersistentClass()
+                : o.getClass();
+        Class<?> thisEffectiveClass = effectiveClass();
+        if (thisEffectiveClass != oEffectiveClass) return false;
+        Contato that = (Contato) o;
+        return email != null && Objects.equals(email, that.email);
+    }
+
+    @Override
+    public final int hashCode() {
+        return email != null ? email.hashCode() : effectiveClass().hashCode();
     }
 }
