@@ -14,8 +14,8 @@ public class ContatoMapper {
 
         Contato contato = new Contato();
         if (dto.nome() != null) contato.setNome(dto.nome());
-        if (dto.email() != null) contato.setEmail(dto.email());
-        if (dto.telefone() != null) contato.setTelefone(dto.telefone());
+        if (dto.email() != null) contato.setEmail(dto.email().trim().toLowerCase());
+        if (dto.telefone() != null) contato.setTelefone(dto.telefone().trim());
         return contato;
     }
 
@@ -36,7 +36,7 @@ public class ContatoMapper {
         if (dto == null || contato == null) return;
 
         if (dto.nome() != null) contato.setNome(dto.nome());
-        if (dto.email() != null) contato.setEmail(dto.email());
-        if (dto.telefone() != null) contato.setTelefone(dto.telefone());
+        if (dto.email() != null) contato.setEmail(dto.email().trim().toLowerCase());
+        if (dto.telefone() != null) contato.setTelefone(dto.telefone().trim());
     }
 }
