@@ -17,17 +17,16 @@ public class SwaggerConfig {
     @Bean
     public OpenAPI customOpenAPI() {
         return new OpenAPI().info(new Info()
-                .title("agenda API")
+                .title("Agenda API")
                 .version(apiVersion)
                 .description("""
-                          API REST para gerenciamento de contatos, permitindo:
-                          - Criar
-                          - Listar todos
-                          - Buscar dinâmicamente com JPQL
-                          - Atualizar
-                          - Excluir contatos.
+                        API REST para gerenciamento de usuários e contatos, com:
+                        - Cadastro, consulta, atualização e exclusão de usuários e contatos
+                        - Listagem paginada e busca dinâmica de contatos
+                        - Migrations versionadas com Flyway e validação de schema com Hibernate no PostgreSQL 16
+                        - Validação de requisições com Bean Validation e respostas padronizadas via GlobalExceptionHandler
                         
-                          Desenvolvida com Spring Boot, utilizando o padrão RESTful e seguindo as melhores práticas de desenvolvimento.
+                        Desenvolvida com Java 21 e Spring Boot 4.2.0 seguindo o padrão RESTful.
                         """)
                 .contact(new Contact()
                         .name("Gilberto | Dev")
