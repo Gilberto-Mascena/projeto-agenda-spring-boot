@@ -1,8 +1,10 @@
 package br.com.mascenadev.projetoagendaspringboot.service;
 
-import br.com.mascenadev.projetoagendaspringboot.dto.ContatoRequestDTO;
-import br.com.mascenadev.projetoagendaspringboot.dto.ContatoResponseDTO;
+import br.com.mascenadev.projetoagendaspringboot.dto.contato.AtualizarContatoRequestDTO;
+import br.com.mascenadev.projetoagendaspringboot.dto.contato.ContatoRequestDTO;
+import br.com.mascenadev.projetoagendaspringboot.dto.contato.ContatoResponseDTO;
 import br.com.mascenadev.projetoagendaspringboot.entity.Contato;
+import br.com.mascenadev.projetoagendaspringboot.entity.Usuario;
 import br.com.mascenadev.projetoagendaspringboot.exception.BusinessException;
 import br.com.mascenadev.projetoagendaspringboot.exception.ObjectNotFoundException;
 import br.com.mascenadev.projetoagendaspringboot.mapper.ContatoMapper;
@@ -20,42 +22,52 @@ import java.util.UUID;
 public class ContatoService {
 
     private final ContatoRepository repository;
+    private final UsuarioService usuarioService;
     private final ContatoMapper mapper;
 
-    public ContatoService(ContatoRepository repository, ContatoMapper mapper) {
+    public ContatoService(ContatoRepository repository,
+                          UsuarioService usuarioService,
+                          ContatoMapper mapper) {
         this.repository = repository;
+        this.usuarioService = usuarioService;
         this.mapper = mapper;
     }
 
     @Transactional
-    public ContatoResponseDTO salvar(ContatoRequestDTO dto) {
+    public ContatoResponseDTO salvar(UUID usuarioId, ContatoRequestDTO dto) {
 
+        Usuario usuario = usuarioService.buscarEntidadePorId(usuarioId);
         String emailLimpo = normalizarEmailObrigatorio(dto.email());
 
-        if (repository.existsByEmail(emailLimpo)) {
+        if (repository.existsByUsuarioUuidAndEmail(usuarioId, emailLimpo)) {
             throw new BusinessException(BusinessMessages.EMAIL_JA_CADASTRADO);
         }
 
         Contato contato = mapper.toEntity(dto);
         contato.setEmail(emailLimpo);
+        usuario.addContato(contato);
+
         Contato contatoSalvo = repository.save(contato);
         return mapper.toResponseDTO(contatoSalvo);
     }
 
     @Transactional(readOnly = true)
-    public Page<ContatoResponseDTO> listar(Pageable paginacao) {
-        return repository.findAll(paginacao)
+    public Page<ContatoResponseDTO> listar(UUID usuarioId, Pageable paginacao) {
+        usuarioService.buscarEntidadePorId(usuarioId);
+        return repository.findAllByUsuarioUuid(usuarioId, paginacao)
                 .map(mapper::toResponseDTO);
     }
 
     @Transactional(readOnly = true)
-    public ContatoResponseDTO buscarPorId(UUID id) {
-        Contato contato = buscarEntidadePorId(id);
+    public ContatoResponseDTO buscarPorId(UUID usuarioId, UUID contatoId) {
+        Contato contato = buscarContatoDoUsuario(usuarioId, contatoId);
         return mapper.toResponseDTO(contato);
     }
 
     @Transactional(readOnly = true)
-    public Page<ContatoResponseDTO> buscaGlobal(String termo, Pageable paginacao) {
+    public Page<ContatoResponseDTO> buscaGlobal(UUID usuarioId, String termo, Pageable paginacao) {
+        usuarioService.buscarEntidadePorId(usuarioId);
+
         if (termo == null || termo.isBlank()) {
             return Page.empty(paginacao);
         }
@@ -66,35 +78,40 @@ public class ContatoService {
             throw new BusinessException(BusinessMessages.TERMO_BUSCA_CURTO);
         }
 
-        return repository.buscaGlobal(termoLimpo, paginacao)
+        return repository.buscaGlobal(usuarioId, termoLimpo, paginacao)
                 .map(mapper::toResponseDTO);
     }
 
     @Transactional
-    public ContatoResponseDTO atualizar(UUID id, ContatoRequestDTO dto) {
+    public ContatoResponseDTO atualizar(UUID usuarioId, UUID contatoId, AtualizarContatoRequestDTO dto) {
 
+        Contato contato = buscarContatoDoUsuario(usuarioId, contatoId);
         String emailLimpo = normalizarEmailObrigatorio(dto.email());
 
-        if (repository.existsByEmailAndUuidNot(emailLimpo, id)) {
+        if (repository.existsByUsuarioUuidAndEmailAndUuidNot(usuarioId, emailLimpo, contatoId)) {
             throw new BusinessException(BusinessMessages.EMAIL_JA_CADASTRADO);
         }
 
-        Contato contato = buscarEntidadePorId(id);
         mapper.atualizarContato(dto, contato);
         contato.setEmail(emailLimpo);
-        Contato contatoAtualizado = repository.save(contato);
-        return mapper.toResponseDTO(contatoAtualizado);
+        return mapper.toResponseDTO(contato);
     }
 
     @Transactional
-    public void excluir(UUID id) {
-        Contato contato = buscarEntidadePorId(id);
+    public void excluir(UUID usuarioId, UUID contatoId) {
+        Contato contato = buscarContatoDoUsuario(usuarioId, contatoId);
         repository.delete(contato);
     }
 
-    private Contato buscarEntidadePorId(UUID id) {
-        return repository.findById(id)
+    private Contato buscarContatoDoUsuario(UUID usuarioId, UUID contatoId) {
+        Contato contato = repository.findById(contatoId)
                 .orElseThrow(() -> new ObjectNotFoundException(BusinessMessages.CONTATO_NAO_ENCONTRADO));
+
+        if (contato.getUsuario() == null || !usuarioId.equals(contato.getUsuario().getUuid())) {
+            throw new ObjectNotFoundException(BusinessMessages.CONTATO_NAO_ENCONTRADO);
+        }
+
+        return contato;
     }
 
     private String normalizarEmailObrigatorio(String email) {

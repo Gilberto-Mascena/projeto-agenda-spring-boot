@@ -11,13 +11,17 @@ import java.util.UUID;
 
 public interface ContatoRepository extends JpaRepository<Contato, UUID> {
 
-    boolean existsByEmail(String email);
+    boolean existsByUsuarioUuidAndEmail(UUID usuarioUuid, String email);
 
-    boolean existsByEmailAndUuidNot(String email, UUID uuid);
+    boolean existsByUsuarioUuidAndEmailAndUuidNot(UUID usuarioUuid, String email, UUID uuid);
 
-    @Query("SELECT c FROM Contato c WHERE " +
+    Page<Contato> findAllByUsuarioUuid(UUID usuarioUuid, Pageable pageable);
+
+    @Query("SELECT c FROM Contato c WHERE c.usuario.uuid = :usuarioUuid AND (" +
             "LOWER(c.nome) LIKE LOWER(CONCAT('%', :termo, '%')) OR " +
             "LOWER(c.email) LIKE LOWER(CONCAT('%', :termo, '%')) OR " +
-            "LOWER(c.telefone) LIKE LOWER(CONCAT('%', :termo, '%'))")
-    Page<Contato> buscaGlobal(@Param("termo") String termo, Pageable pageable);
+            "LOWER(c.telefone) LIKE LOWER(CONCAT('%', :termo, '%')))")
+    Page<Contato> buscaGlobal(@Param("usuarioUuid") UUID usuarioUuid,
+                              @Param("termo") String termo,
+                              Pageable pageable);
 }

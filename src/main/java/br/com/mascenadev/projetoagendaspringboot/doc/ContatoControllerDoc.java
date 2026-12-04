@@ -1,56 +1,57 @@
 package br.com.mascenadev.projetoagendaspringboot.doc;
 
-import br.com.mascenadev.projetoagendaspringboot.dto.ContatoRequestDTO;
-import br.com.mascenadev.projetoagendaspringboot.dto.ContatoResponseDTO;
+import br.com.mascenadev.projetoagendaspringboot.dto.contato.AtualizarContatoRequestDTO;
+import br.com.mascenadev.projetoagendaspringboot.dto.contato.ContatoRequestDTO;
+import br.com.mascenadev.projetoagendaspringboot.dto.contato.ContatoResponseDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
 @Tag(
-        name = "Contato",
-        description = "Endpoint relacionado à gestão de contatos, incluindo criação, listagem, busca global e deleção.")
+        name = "Contatos",
+        description = "Endpoint para gerenciamento de contatos")
+@RequestMapping("/api/contatos")
 public interface ContatoControllerDoc {
 
     @Operation(
-            summary = "Criar um novo contato",
-            description = "Cria um novo contato com as informações fornecidas no corpo da requisição.")
+            summary = "Salvar contato",
+            description = "Salva um novo contato para o usuário especificado")
     @PostMapping
-    ResponseEntity<ContatoResponseDTO> salvar(@RequestBody @Valid ContatoRequestDTO request);
+    ResponseEntity<ContatoResponseDTO> salvar(@RequestParam UUID usuarioId, @RequestBody @Valid ContatoRequestDTO request);
 
     @Operation(
-            summary = "Listar todos os contatos",
-            description = "Retorna uma lista de todos os contatos cadastrados em ordem alfabética pelo nome ascendente. Retorna lista vazia se não houver registros.")
+            summary = "Listar contatos",
+            description = "Lista todos os contatos do usuário especificado, com suporte a paginação")
     @GetMapping
-    ResponseEntity<Page<ContatoResponseDTO>> listar(@PageableDefault(size = 10, sort = {"nome"}) Pageable paginacao);
+    ResponseEntity<Page<ContatoResponseDTO>> listar(@RequestParam UUID usuarioId, Pageable paginacao);
 
     @Operation(
             summary = "Buscar contato por ID",
-            description = "Retorna os detalhes de um contato específico com base no ID fornecido.")
+            description = "Busca um contato específico pelo ID")
     @GetMapping("/{id}")
-    ResponseEntity<ContatoResponseDTO> buscarPorId(@PathVariable UUID id);
+    ResponseEntity<ContatoResponseDTO> buscarPorId(@RequestParam UUID usuarioId, @PathVariable UUID id);
 
     @Operation(
-            summary = "Busca global de contatos",
-            description = "Realiza uma busca global por contatos com base em um termo fornecido (nome, email ou telefone).")
+            summary = "Buscar contatos",
+            description = "Busca contatos pelo termo de pesquisa")
     @GetMapping("/buscar")
-    ResponseEntity<Page<ContatoResponseDTO>> buscaGlobal(@RequestParam(required = false) String termo, @PageableDefault(size = 10, sort = {"nome"}) Pageable paginacao);
+    ResponseEntity<Page<ContatoResponseDTO>> buscaGlobal(@RequestParam UUID usuarioId, @RequestParam(required = false) String termo, Pageable paginacao);
 
     @Operation(
             summary = "Atualizar contato",
-            description = "Atualiza as informações de um contato específico com base no ID fornecido.")
+            description = "Atualiza um contato específico pelo ID")
     @PutMapping("/{id}")
-    ResponseEntity<ContatoResponseDTO> atualizar(@PathVariable UUID id, @RequestBody @Valid ContatoRequestDTO request);
+    ResponseEntity<ContatoResponseDTO> atualizar(@RequestParam UUID usuarioId, @PathVariable UUID id, @RequestBody @Valid AtualizarContatoRequestDTO request);
 
     @Operation(
             summary = "Excluir contato",
-            description = "Exclui um contato específico com base no ID fornecido.")
+            description = "Exclui um contato específico pelo ID")
     @DeleteMapping("/{id}")
-    ResponseEntity<Void> excluir(@PathVariable UUID id);
+    ResponseEntity<Void> excluir(@RequestParam UUID usuarioId, @PathVariable UUID id);
 }
