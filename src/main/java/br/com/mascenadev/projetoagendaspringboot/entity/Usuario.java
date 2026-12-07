@@ -2,6 +2,7 @@ package br.com.mascenadev.projetoagendaspringboot.entity;
 
 import br.com.mascenadev.projetoagendaspringboot.entity.enums.Genero;
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -31,9 +32,10 @@ public class Usuario extends EntidadeBase {
     private String senha;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "genero", nullable = false, length = 10)
+    @Column(name = "genero", nullable = false, length = 20)
     private Genero genero;
 
+    @Builder.Default
     @OneToMany(mappedBy = "usuario", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY, orphanRemoval = true)
     private List<Contato> contatos = new ArrayList<>();
 
