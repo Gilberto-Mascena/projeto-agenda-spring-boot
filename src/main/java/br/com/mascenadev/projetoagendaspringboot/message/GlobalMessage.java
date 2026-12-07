@@ -4,7 +4,7 @@ import br.com.mascenadev.projetoagendaspringboot.interfaces.MessageBase;
 import lombok.Getter;
 
 @Getter
-public enum GlobalMessages implements MessageBase {
+public enum GlobalMessage implements MessageBase {
 
     DADOS_INVALIDOS("GLOB_001", "Corpo da requisição vazio ou formato JSON inválido."),
     VALIDACAO_FALHA("GLOB_002", "Erro de validação nos campos da requisição."),
@@ -14,7 +14,7 @@ public enum GlobalMessages implements MessageBase {
     private final String codigo;
     private final String mensagem;
 
-    GlobalMessages(String codigo, String mensagem) {
+    GlobalMessage(String codigo, String mensagem) {
         this.codigo = codigo;
         this.mensagem = mensagem;
     }

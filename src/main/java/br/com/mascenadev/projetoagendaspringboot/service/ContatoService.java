@@ -8,8 +8,8 @@ import br.com.mascenadev.projetoagendaspringboot.entity.Usuario;
 import br.com.mascenadev.projetoagendaspringboot.exception.BusinessException;
 import br.com.mascenadev.projetoagendaspringboot.exception.ObjectNotFoundException;
 import br.com.mascenadev.projetoagendaspringboot.mapper.ContatoMapper;
-import br.com.mascenadev.projetoagendaspringboot.message.BusinessMessages;
-import br.com.mascenadev.projetoagendaspringboot.message.EmailMessages;
+import br.com.mascenadev.projetoagendaspringboot.message.BusinessMessage;
+import br.com.mascenadev.projetoagendaspringboot.message.EmailMessage;
 import br.com.mascenadev.projetoagendaspringboot.repository.ContatoRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -40,7 +40,7 @@ public class ContatoService {
         String emailLimpo = normalizarEmailObrigatorio(dto.email());
 
         if (repository.existsByUsuarioUuidAndEmail(usuarioId, emailLimpo)) {
-            throw new BusinessException(BusinessMessages.EMAIL_JA_CADASTRADO);
+            throw new BusinessException(BusinessMessage.EMAIL_JA_CADASTRADO);
         }
 
         Contato contato = mapper.toEntity(dto);
@@ -75,7 +75,7 @@ public class ContatoService {
         String termoLimpo = termo.trim();
 
         if (termoLimpo.length() < 3) {
-            throw new BusinessException(BusinessMessages.TERMO_BUSCA_CURTO);
+            throw new BusinessException(BusinessMessage.TERMO_BUSCA_CURTO);
         }
 
         return repository.buscaGlobal(usuarioId, termoLimpo, paginacao)
@@ -89,7 +89,7 @@ public class ContatoService {
         String emailLimpo = normalizarEmailObrigatorio(dto.email());
 
         if (repository.existsByUsuarioUuidAndEmailAndUuidNot(usuarioId, emailLimpo, contatoId)) {
-            throw new BusinessException(BusinessMessages.EMAIL_JA_CADASTRADO);
+            throw new BusinessException(BusinessMessage.EMAIL_JA_CADASTRADO);
         }
 
         mapper.atualizarContato(dto, contato);
@@ -105,10 +105,10 @@ public class ContatoService {
 
     private Contato buscarContatoDoUsuario(UUID usuarioId, UUID contatoId) {
         Contato contato = repository.findById(contatoId)
-                .orElseThrow(() -> new ObjectNotFoundException(BusinessMessages.CONTATO_NAO_ENCONTRADO));
+                .orElseThrow(() -> new ObjectNotFoundException(BusinessMessage.CONTATO_NAO_ENCONTRADO));
 
         if (contato.getUsuario() == null || !usuarioId.equals(contato.getUsuario().getUuid())) {
-            throw new ObjectNotFoundException(BusinessMessages.CONTATO_NAO_ENCONTRADO);
+            throw new ObjectNotFoundException(BusinessMessage.CONTATO_NAO_ENCONTRADO);
         }
 
         return contato;
@@ -117,12 +117,12 @@ public class ContatoService {
     private String normalizarEmailObrigatorio(String email) {
 
         if (email == null) {
-            throw new BusinessException(EmailMessages.EMAIL_E_OBRIGATORIO);
+            throw new BusinessException(EmailMessage.EMAIL_E_OBRIGATORIO);
         }
 
         String emailLimpo = email.trim().toLowerCase();
         if (emailLimpo.isEmpty()) {
-            throw new BusinessException(EmailMessages.EMAIL_E_OBRIGATORIO);
+            throw new BusinessException(EmailMessage.EMAIL_E_OBRIGATORIO);
         }
         return emailLimpo;
     }

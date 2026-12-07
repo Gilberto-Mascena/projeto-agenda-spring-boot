@@ -1,7 +1,7 @@
 package br.com.mascenadev.projetoagendaspringboot.exception;
 
 import br.com.mascenadev.projetoagendaspringboot.interfaces.MessageBase;
-import br.com.mascenadev.projetoagendaspringboot.message.GlobalMessages;
+import br.com.mascenadev.projetoagendaspringboot.message.GlobalMessage;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -86,7 +86,7 @@ public class GlobalExceptionHandler {
 
         HttpStatus status = HttpStatus.BAD_REQUEST;
         ErrorResponse err = montarErro(
-                GlobalMessages.DADOS_INVALIDOS,
+                GlobalMessage.DADOS_INVALIDOS,
                 status,
                 request);
         return ResponseEntity.status(status).body(err);
@@ -97,7 +97,7 @@ public class GlobalExceptionHandler {
 
         HttpStatus status = HttpStatus.METHOD_NOT_ALLOWED;
         ErrorResponse err = montarErro(
-                GlobalMessages.METODO_INVALIDO,
+                GlobalMessage.METODO_INVALIDO,
                 status,
                 request);
         return ResponseEntity.status(status).body(err);
@@ -109,7 +109,7 @@ public class GlobalExceptionHandler {
         log.error("Erro inesperado: ", ex);
         HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
         ErrorResponse err = montarErro(
-                GlobalMessages.ERRO_INTERNO,
+                GlobalMessage.ERRO_INTERNO,
                 status,
                 request);
         return ResponseEntity.status(status).body(err);
@@ -145,9 +145,9 @@ public class GlobalExceptionHandler {
         return new ValidationErrorResponse(
                 Instant.now(),
                 status.value(),
-                GlobalMessages.VALIDACAO_FALHA.getCodigo(),
+                GlobalMessage.VALIDACAO_FALHA.getCodigo(),
                 "Erro de Validação",
-                GlobalMessages.VALIDACAO_FALHA.getMensagem(),
+                GlobalMessage.VALIDACAO_FALHA.getMensagem(),
                 request.getRequestURI(),
                 erros
         );

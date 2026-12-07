@@ -1,7 +1,7 @@
 package br.com.mascenadev.projetoagendaspringboot.entity.enums;
 
 import br.com.mascenadev.projetoagendaspringboot.exception.BusinessException;
-import br.com.mascenadev.projetoagendaspringboot.message.GeneroMenssage;
+import br.com.mascenadev.projetoagendaspringboot.message.GeneroMessage;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
@@ -33,7 +33,7 @@ public enum Genero {
                 return genero;
             }
         }
-        throw new BusinessException(GeneroMenssage.GENERO_INVALIDO);
+        throw new BusinessException(GeneroMessage.GENERO_INVALIDO);
     }
 
     @JsonValue

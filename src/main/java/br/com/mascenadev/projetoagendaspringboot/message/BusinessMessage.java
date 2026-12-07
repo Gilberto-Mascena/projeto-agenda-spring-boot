@@ -4,7 +4,7 @@ import br.com.mascenadev.projetoagendaspringboot.interfaces.MessageBase;
 import lombok.Getter;
 
 @Getter
-public enum BusinessMessages implements MessageBase {
+public enum BusinessMessage implements MessageBase {
 
     CONTATO_NAO_ENCONTRADO("BUSINESS_001", "Contato não encontrado"),
     EMAIL_JA_CADASTRADO("BUSINESS_002", "Já existe um contato cadastrado com este e-mail"),
@@ -14,7 +14,7 @@ public enum BusinessMessages implements MessageBase {
     private final String codigo;
     private final String mensagem;
 
-    BusinessMessages(String codigo, String mensagem) {
+    BusinessMessage(String codigo, String mensagem) {
         this.codigo = codigo;
         this.mensagem = mensagem;
     }

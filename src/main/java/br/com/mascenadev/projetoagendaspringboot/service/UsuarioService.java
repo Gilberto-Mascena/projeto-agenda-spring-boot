@@ -6,7 +6,7 @@ import br.com.mascenadev.projetoagendaspringboot.dto.usuario.UsuarioResponseDTO;
 import br.com.mascenadev.projetoagendaspringboot.entity.Usuario;
 import br.com.mascenadev.projetoagendaspringboot.exception.BusinessException;
 import br.com.mascenadev.projetoagendaspringboot.mapper.UsuarioMapper;
-import br.com.mascenadev.projetoagendaspringboot.message.EmailMessages;
+import br.com.mascenadev.projetoagendaspringboot.message.EmailMessage;
 import br.com.mascenadev.projetoagendaspringboot.message.UsuarioMessage;
 import br.com.mascenadev.projetoagendaspringboot.repository.UsuarioRepository;
 import org.springframework.data.domain.Page;
@@ -33,7 +33,7 @@ public class UsuarioService {
         String emailLimpo = normalizarEmailObrigatorio(dto.email());
 
         if (repository.existsByEmail(emailLimpo)) {
-            throw new BusinessException(EmailMessages.EMAIL_JA_CADASTRADO);
+            throw new BusinessException(EmailMessage.EMAIL_JA_CADASTRADO);
         }
 
         Usuario usuario = mapper.toEntity(dto);
@@ -65,7 +65,7 @@ public class UsuarioService {
             String emailLimpo = normalizarEmailObrigatorio(dto.email());
 
             if (repository.existsByEmailAndUuidNot(emailLimpo, id)) {
-                throw new BusinessException(EmailMessages.EMAIL_JA_CADASTRADO);
+                throw new BusinessException(EmailMessage.EMAIL_JA_CADASTRADO);
             }
             usuario.setEmail(emailLimpo);
         }
@@ -89,12 +89,12 @@ public class UsuarioService {
     private String normalizarEmailObrigatorio(String email) {
 
         if (email == null) {
-            throw new BusinessException(EmailMessages.EMAIL_E_OBRIGATORIO);
+            throw new BusinessException(EmailMessage.EMAIL_E_OBRIGATORIO);
         }
 
         String emailLimpo = email.trim().toLowerCase();
         if (emailLimpo.isEmpty()) {
-            throw new BusinessException(EmailMessages.EMAIL_E_OBRIGATORIO);
+            throw new BusinessException(EmailMessage.EMAIL_E_OBRIGATORIO);
         }
         return emailLimpo;
     }
